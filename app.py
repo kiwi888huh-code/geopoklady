@@ -249,6 +249,9 @@ cache_terrain = st.slider("Terén", 0.5, 5.0, 0.5, 0.5, key=f"cterr_{rk}")
 cache_fav = st.number_input("Srdíčka", 0, 10000, 0, key=f"cf_{rk}")
 cache_attrs = st.multiselect("Atributy keše", ATTRIBUTES, key=f"ca_{rk}")
 
+if "has_evaluated" not in st.session_state:
+    st.session_state.has_evaluated = False
+
 btn_col1, btn_col2 = st.columns(2)
 if btn_col1.button("Vyhodnotit", use_container_width=True, type="primary"):
     results = []
@@ -262,27 +265,35 @@ if btn_col1.button("Vyhodnotit", use_container_width=True, type="primary"):
         if not set(t["attrs"]).issubset(set(cache_attrs)): m = False
         if m: results.append((i, t))
     st.session_state.results = sorted(results, key=lambda x: x[1]["remaining"])
+    st.session_state.has_evaluated = True
 
 if btn_col2.button("Reset", use_container_width=True):
     st.session_state.reset_cache_key += 1
     st.session_state.results = []
+    st.session_state.has_evaluated = False
     st.rerun()
 
-if st.session_state.results:
-    st.subheader("Vhodné poklady:")
-    for i, t in st.session_state.results:
-        r_col1, r_col2, r_col3, r_col4 = st.columns([4, 2, 1, 1])
+if st.session_state.has_evaluated:
+    if not st.session_state.treasures:
+        st.info("Balíček pokladů je prázdný.")
+    elif not st.session_state.results:
+        st.warning("Žádná shoda.")
+    else:
+        st.subheader("Vhodné poklady:")
+        for i, t in st.session_state.results:
+            r_col1, r_col2, r_col3, r_col4 = st.columns([4, 2, 1, 1])
 
-        note_val = t.get('note', '').strip()
-        display_name = f"{t['name']}      🗞️: {note_val}" if note_val else t['name']
-        r_col1.write(display_name)
+            note_val = t.get('note', '').strip()
+            display_name = f"{t['name']}      🗞️: {note_val}" if note_val else t['name']
+            r_col1.write(display_name)
 
-        r_col2.write(f"Zbývá: {t['remaining']}")
-        if r_col3.button("ℹ️", key=f"res_i_{i}"):
-            st.session_state.open_detail_result = i if st.session_state.open_detail_result != i else None
-            st.rerun()
-        if r_col4.button("✅", key=f"use_{i}"):
-            st.session_state.confirm_use = i
+            r_col2.write(f"Zbývá: {t['remaining']}")
+            if r_col3.button("ℹ️", key=f"res_i_{i}"):
+                st.session_state.open_detail_result = i if st.session_state.open_detail_result != i else None
+                st.rerun()
+            if r_col4.button("✅", key=f"use_{i}"):
+                st.session_state.confirm_use = i
+
 
         # --- SJEDNOCENÝ STYL INFORMAČNÍHO BLOKU ---
         if st.session_state.open_detail_result == i:
