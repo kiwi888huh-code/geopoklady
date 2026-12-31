@@ -593,7 +593,7 @@ if st.query_params.get("ping") == "true":
         st.write("Database pinged successfully!")
     except Exception as e:
         st.write(f"Ping failed: {e}")
-    st.stop()import streamlit as st
+    st.stop() import streamlit as st
 from supabase import create_client
 from streamlit_local_storage import LocalStorage
 
